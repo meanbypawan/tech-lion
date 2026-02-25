@@ -12,8 +12,8 @@ function HomePage() {
     async function loadData() {
       try {
         const [courseRes, placementRes] = await Promise.all([
-          fetch('http://localhost:5000/api/courses'),
-          fetch('http://localhost:5000/api/placements'),
+          fetch('https://tlsr.onrender.com/api/courses'),
+          fetch('https://tlsr.onrender.com/api/placements'),
         ])
 
         if (!courseRes.ok || !placementRes.ok) {
@@ -248,7 +248,7 @@ function AdminPage() {
     e.preventDefault()
     setStatus('Logging in...')
     try {
-      const res = await fetch('http://localhost:5000/api/admin/login', {
+      const res = await fetch('https://tlsr.onrender.com/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
