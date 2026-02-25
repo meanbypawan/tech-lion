@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Routes, Route, Link } from 'react-router-dom'
 import './index.css'
 
-function App() {
+function HomePage() {
   const [courses, setCourses] = useState([])
   const [placements, setPlacements] = useState([])
   const [loading, setLoading] = useState(true)
@@ -230,8 +231,92 @@ function App() {
       <footer className="footer">
         <span>© {new Date().getFullYear()} Tech-Lion Coaching Institute.</span>
         <span>Built with ❤️ for future engineers.</span>
+        <span>
+          <Link to="/admin">Admin</Link>
+        </span>
       </footer>
     </div>
+  )
+}
+
+function AdminPage() {
+  const [email, setEmail] = useState('admi@gmail.com')
+  const [password, setPassword] = useState('12345')
+  const [status, setStatus] = useState(null)
+
+  async function handleLogin(e) {
+    e.preventDefault()
+    setStatus('Logging in...')
+    try {
+      const res = await fetch('http://localhost:5000/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.error || 'Login failed')
+      }
+      localStorage.setItem('techlion_admin_token', data.token)
+      setStatus('Logged in as admin. You can now call secured APIs (bulk add, etc.).')
+    } catch (err) {
+      setStatus(err.message)
+    }
+  }
+
+  return (
+    <div className="page">
+      <header className="nav">
+        <div className="logo-mark">
+          <span className="logo-icon">TL</span>
+          <div className="logo-text">
+            <span className="logo-title">Tech-Lion</span>
+            <span className="logo-subtitle">Admin Panel</span>
+          </div>
+        </div>
+        <nav className="nav-links">
+          <Link to="/">Back to Website</Link>
+        </nav>
+      </header>
+
+      <main>
+        <section className="section section-contact">
+          <div className="contact-card">
+            <h2>Admin Login</h2>
+            <p>Sign in as admin to manage courses, placements and batches.</p>
+            <form className="contact-form" onSubmit={handleLogin}>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Admin email"
+                required
+              />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                required
+              />
+              <button type="submit" className="btn btn-primary btn-full">
+                Login
+              </button>
+              {status && <p className="section-note">{status}</p>}
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/admin" element={<AdminPage />} />
+    </Routes>
   )
 }
 
